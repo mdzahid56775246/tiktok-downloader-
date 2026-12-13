@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok Downloader - No Watermark</title>
+<meta name="theme-color" content="#fe2c55">
+<link rel="manifest" href="data:application/json,[STRIPPED] Downloader','display':'standalone'}">
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+
+<!-- AdSense - পরে তোমার AdSense আইডি এখানে বসাবা -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#fff;text-align:center;padding:15px}
+.box{max-width:600px;margin:15px auto;background:#1a1a1a;padding:20px;border-radius:15px;text-align:left}
+.center{text-align:center}
+input{width:100%;padding:14px;border-radius:10px;border:none;background:#000;color:#fff;border:1px solid #333;margin-top:8px}
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
+.scan{background:#fff;color:#000}
+.dl{background:#fe2c55;color:#fff}
+.green{background:#4CAF50;color:#fff}
+.ad-box{background:#111;padding:15px;border-radius:10px;margin:10px auto;min-height:120px;text-align:center}
+.progress{background:#333;height:12px;border-radius:20px;overflow:hidden;margin:12px 0}
+.bar{background:#fe2c55;height:100%;width:0%;transition:0.5s}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+td,th{border:1px solid #333;padding:8px;text-align:center}
+.admin-btn{background:#ff9800;color:#000;padding:6px 10px;border:none;border-radius:6px;cursor:pointer;font-size:12px;margin:2px}
+.ban{background:#f44336;color:#fff}
+.small{font-size:12px;color:#aaa}
+</style>
+</head>
+<body>
+
+<!-- ================= ইউজার পেজ ================= -->
+<div id="userPage">
+<h1 class="center">My <span style="color:#fe2c55">TikTok</span> Downloader</h1>
+<p class="center small">No Watermark • ফ্রি ডাউনলোড</p>
+
+<div class="box center" style="border:1px solid #fe2c55">
+<p>💰 তোমার ব্যালেন্স: <b id="myBalance" style="color:#4CAF50">0 টাকা</b></p>
+<p class="small">🆔 তোমার আইডি: <span id="myId">লোড হচ্ছে...</span></p>
+<p id="banMsg" style="display:none;color:red;font-weight:bold;margin-top:10px">⛔ তোমার আইডি ব্যান করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করো।</p>
+</div>
+
+<div class="box">
+<p><b>১. TikTok লিংক দাও</b></p>
+<input id="linkInput" placeholder="https://www.tiktok.com/@... লিংক দাও">
+<button class="btn scan" onclick="scan()">🔍 SCAN করো</button>
+<div id="result" style="margin-top:10px"></div>
+<video id="vid" controls style="width:100%;border-radius:10px;margin-top:10px;display:none"></video>
+</div>
+
+<div class="box" id="adBox">
+<p><b>২. ডাউনলোড আনলক করতে ১০টা অ্যাড দেখো</b></p>
+<p>তুমি দেখেছো: <b id="adCount">0</b> / 10 টা অ্যাড</p>
+<div class="progress"><div class="bar" id="bar"></div></div>
+
+<div class="ad-box">
+<p class="small">--- অ্যাড দেখছো ---</p>
+<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="1111111111" data-ad-format="auto"></ins>
+<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+<p class="small" style="margin-top:10px">অ্যাড দেখা শেষ হলে নিচের বাটন চাপো</p>
+</div>
+
+<button class="btn scan" id="nextBtn" onclick="nextAd()">▶️ অ্যাড দেখেছি, পরের অ্যাড (<span id="left">10</span>টা বাকি)</button>
+<p id="timer" style="color:#fe2c55;margin-top:10px;display:none;text-align:center"></p>
+<button class="btn dl" id="dlBtn" style="display:none" onclick="downloadVideo()">⬇️ এখন ডাউনলোড করো - No Watermark</button>
+</div>
+
+<button onclick="installApp()" class="btn green">📱 অ্যাপ হিসেবে Install করো</button>
+<p class="center small" style="margin-top:10px">এই অ্যাপটি শীঘ্রই Play Store এ আসবে</p>
+</div>
+
+<!-- ================= অ্যাডমিন পেজ - শুধু তুমি ================= -->
+<div id="adminPage" style="display:none">
+<h1 class="center" style="color:#ff9800">👑 ADMIN PANEL</h1>
+<p class="center small">শুধু তুমি দেখতে পাচ্ছো, ইউজাররা দেখতে পাবে না</p>
+
+<div class="box">
+<h3>📊 মোট হিসাব</h3>
+<p>মোট ইউজার: <b id="totalUsers">0</b> জন</p>
+<p class="small">এখানে সব ইউজারের লিস্ট আছে</p>
+</div>
+
+<div class="box">
+<h3>👥 সব ইউজার</h3>
+<table>
+<tr><th>আইডি</th><th>অ্যাড</th><th>ব্যালেন্স</th><th>অ্যাকশন</th></tr>
+<tbody id="userList"><tr><td colspan="4">লোড হচ্ছে...</td></tr></tbody>
+</table>
+</div>
+
+<div class="box">
+<h3>💰 টাকা দেওয়া / কাটা</h3>
+<input id="targetId" placeholder="যাকে টাকা দিবা তার আইডির প্রথম 8 অক্ষর দাও">
+<input id="amount" type="number" placeholder="কত টাকা? যেমন 100">
+<button class="btn scan" onclick="giveMoney()">💰 টাকা দাও</button>
+<button class="btn dl" onclick="takeMoney()">❌ সব টাকা কেটে নাও</button>
+</div>
+
+<div class="box center">
+<button class="btn scan" onclick="goToUserPage()">⬅️ ইউজার পেজে ফিরে যাও</button>
+</div>
+</div>
+
+<script>
+// ===== ১. Firebase Config - এখানে তোমারটা বসাবা =====
+const firebaseConfig = {
+  apiKey: "AIzaSyDMK1PQPZ14lo6rFBnwmYc_n33uPydIaBY",
+  authDomain: "tiktok-downloader-617d3.firebaseapp.com",
+  projectId: "tiktok-downloader-617d3",
+  storageBucket: "tiktok-downloader-617d3.firebasestorage.app",
+  messagingSenderId: "732763421097",
+  appId: "1:732763421097:web:6a60273129e37321876cb8"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+// ===== ২. অ্যাডমিন পাসওয়ার্ড - এটা বদলে দাও =====
+const ADMIN_PASS = zahid67732
+let isAdmin = new URLSearchParams(location.search).get('admin') === ADMIN_PASS;
+if(isAdmin){
+  document.getElementById('userPage').style.display = 'none';
+  document.getElementById('adminPage').style.display = 'block';
+  loadUsers();
+}
+function goToUserPage(){ location.href = location.pathname; }
+
+// ===== ৩. ইউজারের কাজ =====
+let adSeen = 0, videoUrl = "", userId = "";
+
+auth.signInAnonymously().then(u => {
+  userId = u.user.uid;
+  document.getElementById('myId').innerText = userId.slice(0,8);
+  db.collection("users").doc(userId).get().then(doc => {
+    if(doc.exists()){
+      let d = doc.data();
+      if(d.banned){
+        document.getElementById('banMsg').style.display = 'block';
+        document.getElementById('adBox').style.display = 'none';
+        return;
+      }
+      adSeen = d.adSeen || 0;
+      document.getElementById('myBalance').innerText = (d.balance || 0) + ' টাকা';
+      updateUI();
+    } else {
+      db.collection("users").doc(userId).set({adSeen:0, balance:0, banned:false, joined:new Date()});
+    }
+  });
+});
+
+function updateUI(){
+  document.getElementById('adCount').innerText = adSeen;
+  document.getElementById('left').innerText = 10 - adSeen;
+  document.getElementById('bar').style.width = (adSeen*10)+'%';
+  if(adSeen >= 10){
+    document.getElementById('nextBtn').style.display='none';
+    document.getElementById('dlBtn').style.display='block';
+  }
+}
+function nextAd(){
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('timer').style.display = 'block';
+  let sec = 15;
+  let t = setInterval(()=>{
+    document.getElementById('timer').innerText = 'অপেক্ষা করো '+sec+' সেকেন্ড... অ্যাড দেখো';
+    sec--;
+    if(sec < 0){
+      clearInterval(t);
+      adSeen++;
+      db.collection("users").doc(userId).update({adSeen: adSeen});
+      updateUI();
+      document.getElementById('nextBtn').disabled = false;
+      document.getElementById('timer').style.display = 'none';
+      location.reload();
+    }
+  },1000);
+}
+async function scan(){
+  let link = document.getElementById('linkInput').value.trim();
+  if(!link.includes('tiktok.com')){ alert('TikTok লিংক দাও'); return; }
+  document.getElementById('result').innerHTML = 'ভিডিও খুঁজছি...';
+  try{
+    let res = await fetch('https://www.tikwm.com/api/?url='+encodeURIComponent(link)+'&hd=1');
+    let j = await res.json();
+    videoUrl = j.data.play;
+    document.getElementById('result').innerHTML = '<b>'+(j.data.title||'TikTok Video')+'</b><br><span style="color:green">✅ Ready - এখন ১০টা অ্যাড দেখো</span>';
+    let v = document.getElementById('vid'); v.src = videoUrl; v.style.display='block';
+  }catch(e){ document.getElementById('result').innerHTML = 'লিংকটা ঠিক নেই, আবার দাও'; }
+}
+function downloadVideo(){
+  let a = document.createElement('a'); a.href = videoUrl; a.download='tiktok_no_watermark.mp4'; a.target='_blank'; a.click();
+}
+
+// ===== ৪. অ্যাডমিনের কাজ - শুধু তুমি =====
+async function loadUsers(){
+  let snap = await db.collection("users").get();
+  document.getElementById('totalUsers').innerText = snap.size;
+  let html = "";
+  snap.forEach(doc => {
+    let d = doc.data();
+    let shortId = doc.id.slice(0,8);
+    html += `<tr><td>${shortId}</td><td>${d.adSeen||0}</td><td>${d.balance||0} টাকা</td><td>
+      <button class="admin-btn ban" onclick="banUser('${doc.id}', ${!d.banned})">${d.banned ? 'Unban' : 'Ban'}</button>
+      <button class="admin-btn" onclick="quickGive('${doc.id}')">+50 টাকা</button>
+    </td></tr>`;
+  });
+  document.getElementById('userList').innerHTML = html || '<tr><td colspan="4">এখনো কেউ আসে নাই</td></tr>';
+}
+async function banUser(id, ban){
+  await db.collection("users").doc(id).update({banned: ban});
+  alert(ban ? '⛔ ব্যান হয়ে গেছে' : '✅ আনব্যান হয়ে গেছে');
+  loadUsers();
+}
+async function quickGive(id){
+  await db.collection("users").doc(id).update({balance: firebase.firestore.FieldValue.increment(50)});
+  alert('✅ 50 টাকা দেওয়া হয়ে গেছে'); loadUsers();
+}
+async function giveMoney(){
+  let id = document.getElementById('targetId').value.trim();
+  let amt = parseInt(document.getElementById('amount').value);
+  if(!id || !amt){ alert('আইডি আর টাকার পরিমাণ দাও'); return; }
+  let snap = await db.collection("users").get();
+  let found = false;
+  snap.forEach(async doc => {
+    if(doc.id.startsWith(id)){
+      found = true;
+      await db.collection("users").doc(doc.id).update({balance: firebase.firestore.FieldValue.increment(amt)});
+      alert('✅ '+amt+' টাকা দেওয়া হয়ে গেছে'); loadUsers();
+    }
+  });
+  setTimeout(()=>{ if(!found) alert('এই আইডি পাওয়া যায় নাই'); }, 1000);
+}
+async function takeMoney(){
+  let id = document.getElementById('targetId').value.trim();
+  let snap = await db.collection("users").get();
+  snap.forEach(async doc => {
+    if(doc.id.startsWith(id)){
+      db.collection("users").doc(doc.id).update({balance: 0});
+      alert('❌ টাকা কেটে নেওয়া হয়েছে'); loadUsers();
+    }
+  });
+}
+function installApp(){ alert('Chrome এর ৩ ডট মেনুতে গিয়ে "Add to Home Screen" চাপো, অ্যাপ হয়ে যাবে'); }
+</script>
+</body>
+  </html>
