@@ -149,9 +149,58 @@ let videos = {};
 let busy = false;
 
 // Local storage data
-function getUsers(){
- try{return JSON.parse(localStorage.getItem("tt_users") || "{}")}
- catch(e){return {}}
+async function downloadOne(i){
+  const data = videos[i];
+  if(!data) return;
+
+  const status = document.getElementById("status"+i);
+  status.textContent = "ডাউনলোড হচ্ছে...";
+
+  try {
+    const response = await fetch(data.video);
+
+    if(!response.ok) {
+      throw new Error("ভিডিও সার্ভার থেকে ফাইল পাওয়া যায়নি");
+    }
+
+    const blob = await response.blob();
+
+    if(blob.size === 0) {
+      throw new Error("ভিডিও ফাইল খালি");
+    }
+
+    const file = new File(
+      [blob],
+      "TikTok_"+i+".mp4",
+      {type:"video/mp4"}
+    );
+
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({
+        files:[file],
+        title:"TikTok Video"
+      });
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+
+      a.href = url;
+      a.download = "TikTok_"+i+".mp4";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      setTimeout(()=>URL.revokeObjectURL(url),120000);
+    }
+
+    status.textContent =
+      "ডাউনলোড বা সেভ করার প্রক্রিয়া সম্পন্ন হয়েছে।";
+
+  } catch(error) {
+    status.textContent =
+      "সমস্যা: "+error.message;
+  }
+}
 }
 function saveUsers(data){
  localStorage.setItem("tt_users",JSON.stringify(data));
