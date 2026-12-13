@@ -2,253 +2,454 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TikTok Downloader - No Watermark</title>
-<meta name="theme-color" content="#fe2c55">
-<link rel="manifest" href="data:application/json,[STRIPPED] Downloader','display':'standalone'}">
-
-<!-- Firebase -->
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-
-<!-- AdSense - পরে তোমার AdSense আইডি এখানে বসাবা -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100923">
+<title>My TikTok Downloader</title>
 
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#000;color:#fff;text-align:center;padding:15px}
-.box{max-width:600px;margin:15px auto;background:#1a1a1a;padding:20px;border-radius:15px;text-align:left}
-.center{text-align:center}
-input{width:100%;padding:14px;border-radius:10px;border:none;background:#000;color:#fff;border:1px solid #333;margin-top:8px}
-.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
-.scan{background:#fff;color:#000}
-.dl{background:#fe2c55;color:#fff}
-.green{background:#4CAF50;color:#fff}
-.ad-box{background:#111;padding:15px;border-radius:10px;margin:10px auto;min-height:120px;text-align:center}
-.progress{background:#333;height:12px;border-radius:20px;overflow:hidden;margin:12px 0}
-.bar{background:#fe2c55;height:100%;width:0%;transition:0.5s}
-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
-td,th{border:1px solid #333;padding:8px;text-align:center}
-.admin-btn{background:#ff9800;color:#000;padding:6px 10px;border:none;border-radius:6px;cursor:pointer;font-size:12px;margin:2px}
-.ban{background:#f44336;color:#fff}
-.small{font-size:12px;color:#aaa}
+*{box-sizing:border-box}
+body{
+ margin:0;padding:18px 12px 40px;
+ font-family:Arial,sans-serif;color:white;
+ background:linear-gradient(145deg,#100923,#241044,#100923);
+ min-height:100vh
+}
+.container{max-width:850px;margin:auto}
+header{text-align:center;padding:20px 5px}
+h1{font-size:27px;color:#d7a7ff;margin:5px}
+header p{color:#c7b5db}
+.card{
+ background:#ffffff0c;border:1px solid #ffffff20;
+ border-radius:17px;padding:17px;margin-bottom:16px;
+ box-shadow:0 8px 30px #0003
+}
+.userinfo{display:flex;flex-wrap:wrap;gap:10px}
+.info{
+ flex:1;min-width:145px;padding:13px;
+ background:#8c42c52b;border-radius:11px;
+ font-size:14px;overflow-wrap:anywhere
+}
+h3{margin:4px 0 15px;color:#dfbaff}
+input{
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #ffffff30;background:#160d28;
+ color:white;font-size:14px;outline:none
+}
+input:focus{border-color:#c084fc}
+button{
+ border:0;border-radius:10px;padding:13px 17px;
+ background:linear-gradient(100deg,#9333ea,#c026d3);
+ color:white;font-weight:bold;cursor:pointer;
+ font-size:14px
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary{background:#45305f}
+button.danger{background:#a52b58}
+button.green{background:#168b64}
+.controls{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.controls button{flex:1}
+.linkrow{
+ display:flex;gap:8px;align-items:center;margin:10px 0
+}
+.number{color:#cba4ef;min-width:22px;font-size:13px}
+.linkrow input{min-width:0;flex:1}
+.result{
+ margin-top:12px;padding:13px;
+ background:#ffffff0b;border:1px solid #ffffff18;
+ border-radius:12px
+}
+.result img{
+ width:100%;max-height:220px;object-fit:cover;
+ border-radius:9px;margin:8px 0
+}
+.result button{width:100%;margin-top:10px}
+.status{font-size:13px;color:#d6b8f4;margin-top:9px}
+.small{font-size:12px;color:#b9a9ca;line-height:1.6}
+.hidden{display:none!important}
+.adminbox{border:1px solid #f0abfc}
+.progress{
+ height:9px;background:#ffffff20;border-radius:10px;
+ overflow:hidden;margin:12px 0
+}
+.bar{height:100%;width:0;background:#c084fc}
+footer{text-align:center;color:#9c8cac;font-size:12px;padding:20px}
 </style>
 </head>
+
 <body>
+<div class="container">
 
-<!-- ================= ইউজার পেজ ================= -->
-<div id="userPage">
-<h1 class="center">My <span style="color:#fe2c55">TikTok</span> Downloader</h1>
-<p class="center small">No Watermark • ফ্রি ডাউনলোড</p>
+<header>
+ <h1>💜 My TikTok Downloader</h1>
+ <p>টিকটক ভিডিও ডাউনলোডার</p>
+</header>
 
-<div class="box center" style="border:1px solid #fe2c55">
-<p>💰 তোমার ব্যালেন্স: <b id="myBalance" style="color:#4CAF50">0 টাকা</b></p>
-<p class="small">🆔 তোমার আইডি: <span id="myId">লোড হচ্ছে...</span></p>
-<p id="banMsg" style="display:none;color:red;font-weight:bold;margin-top:10px">⛔ তোমার আইডি ব্যান করা হয়েছে। অ্যাডমিনের সাথে যোগাযোগ করো।</p>
+<div class="card">
+ <div class="userinfo">
+  <div class="info" id="userId">🆔 তোমার আইডি: তৈরি হচ্ছে...</div>
+  <div class="info" id="balance">💰 তোমার ব্যালেন্স: 0 টাকা</div>
+ </div>
 </div>
 
-<div class="box">
-<p><b>১. TikTok লিংক দাও</b></p>
-<input id="linkInput" placeholder="https://www.tiktok.com/@... লিংক দাও">
-<button class="btn scan" onclick="scan()">🔍 SCAN করো</button>
-<div id="result" style="margin-top:10px"></div>
-<video id="vid" controls style="width:100%;border-radius:10px;margin-top:10px;display:none"></video>
+<div class="card">
+ <h3>📥 ভিডিও ডাউনলোড</h3>
+ <p class="small">নিচের ৫০টি লাইনে TikTok ভিডিওর লিংক বসাও।</p>
+
+ <div class="controls">
+  <button class="secondary" onclick="fillExample()">উদাহরণ</button>
+  <button class="secondary" onclick="clearLinks()">সব মুছুন</button>
+  <button onclick="scanAll()">সব SCAN</button>
+ </div>
+
+ <div id="links"></div>
+
+ <div class="controls">
+  <button id="batchBtn" class="green" onclick="downloadAll()">
+   ৫০টি ভিডিও ডাউনলোড
+  </button>
+ </div>
+
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="status" id="batchStatus">প্রস্তুত</div>
 </div>
 
-<div class="box" id="adBox">
-<p><b>২. ডাউনলোড আনলক করতে ১০টা অ্যাড দেখো</b></p>
-<p>তুমি দেখেছো: <b id="adCount">0</b> / 10 টা অ্যাড</p>
-<div class="progress"><div class="bar" id="bar"></div></div>
-
-<div class="ad-box">
-<p class="small">--- অ্যাড দেখছো ---</p>
-<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="1111111111" data-ad-format="auto"></ins>
-<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-<p class="small" style="margin-top:10px">অ্যাড দেখা শেষ হলে নিচের বাটন চাপো</p>
+<div class="card">
+ <h3>📋 ডাউনলোডের ফলাফল</h3>
+ <div id="results">
+  <p class="small">এখনো কোনো ভিডিও SCAN করা হয়নি।</p>
+ </div>
 </div>
 
-<button class="btn scan" id="nextBtn" onclick="nextAd()">▶️ অ্যাড দেখেছি, পরের অ্যাড (<span id="left">10</span>টা বাকি)</button>
-<p id="timer" style="color:#fe2c55;margin-top:10px;display:none;text-align:center"></p>
-<button class="btn dl" id="dlBtn" style="display:none" onclick="downloadVideo()">⬇️ এখন ডাউনলোড করো - No Watermark</button>
+<div id="adminPanel" class="card adminbox hidden">
+ <h3>👑 অ্যাডমিন প্যানেল</h3>
+ <div class="info" id="totalUsers">মোট ইউজার: ০</div>
+ <p class="small">ইউজার আইডি দিয়ে ব্যালেন্স পরিবর্তন করো।</p>
+ <input id="targetId" placeholder="ইউজারের ৮ অক্ষরের আইডি">
+ <br><br>
+ <input id="amount" type="number" min="1" placeholder="টাকার পরিমাণ">
+ <div class="controls">
+  <button class="green" onclick="changeBalance(1)">Balance Add</button>
+  <button class="danger" onclick="changeBalance(-1)">Balance Minus</button>
+ </div>
+ <p id="adminStatus" class="status"></p>
+ <div id="userList" class="small"></div>
 </div>
 
-<button onclick="installApp()" class="btn green">📱 অ্যাপ হিসেবে Install করো</button>
-<p class="center small" style="margin-top:10px">এই অ্যাপটি শীঘ্রই Play Store এ আসবে</p>
-</div>
-
-<!-- ================= অ্যাডমিন পেজ - শুধু তুমি ================= -->
-<div id="adminPage" style="display:none">
-<h1 class="center" style="color:#ff9800">👑 ADMIN PANEL</h1>
-<p class="center small">শুধু তুমি দেখতে পাচ্ছো, ইউজাররা দেখতে পাবে না</p>
-
-<div class="box">
-<h3>📊 মোট হিসাব</h3>
-<p>মোট ইউজার: <b id="totalUsers">0</b> জন</p>
-<p class="small">এখানে সব ইউজারের লিস্ট আছে</p>
-</div>
-
-<div class="box">
-<h3>👥 সব ইউজার</h3>
-<table>
-<tr><th>আইডি</th><th>অ্যাড</th><th>ব্যালেন্স</th><th>অ্যাকশন</th></tr>
-<tbody id="userList"><tr><td colspan="4">লোড হচ্ছে...</td></tr></tbody>
-</table>
-</div>
-
-<div class="box">
-<h3>💰 টাকা দেওয়া / কাটা</h3>
-<input id="targetId" placeholder="যাকে টাকা দিবা তার আইডির প্রথম 8 অক্ষর দাও">
-<input id="amount" type="number" placeholder="কত টাকা? যেমন 100">
-<button class="btn scan" onclick="giveMoney()">💰 টাকা দাও</button>
-<button class="btn dl" onclick="takeMoney()">❌ সব টাকা কেটে নাও</button>
-</div>
-
-<div class="box center">
-<button class="btn scan" onclick="goToUserPage()">⬅️ ইউজার পেজে ফিরে যাও</button>
-</div>
+<footer>
+ My TikTok Downloader © 2026<br>
+ শুধু নিজের অথবা অনুমতি থাকা ভিডিও ডাউনলোড করো।
+</footer>
 </div>
 
 <script>
-// ===== ১. Firebase Config - এখানে তোমারটা বসাবা =====
-const firebaseConfig = {
-  apiKey: "AIzaSyDMK1PQPZ14lo6rFBnwmYc_n33uPydIaBY",
-  authDomain: "tiktok-downloader-617d3.firebaseapp.com",
-  projectId: "tiktok-downloader-617d3",
-  storageBucket: "tiktok-downloader-617d3.firebasestorage.app",
-  messagingSenderId: "732763421097",
-  appId: "1:732763421097:web:6a60273129e37321876cb8"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-const auth = firebase.auth();
+const $ = id => document.getElementById(id);
+const API = "https://www.tikwm.com/api/";
 
-// ===== ২. অ্যাডমিন পাসওয়ার্ড - এটা বদলে দাও =====
-const ADMIN_PASS = zahid67732
-let isAdmin = new URLSearchParams(location.search).get('admin') === ADMIN_PASS;
-if(isAdmin){
-  document.getElementById('userPage').style.display = 'none';
-  document.getElementById('adminPage').style.display = 'block';
-  loadUsers();
+let videos = {};
+let busy = false;
+
+// Local storage data
+function getUsers(){
+ try{return JSON.parse(localStorage.getItem("tt_users") || "{}")}
+ catch(e){return {}}
 }
-function goToUserPage(){ location.href = location.pathname; }
+function saveUsers(data){
+ localStorage.setItem("tt_users",JSON.stringify(data));
+}
 
-// ===== ৩. ইউজারের কাজ =====
-let adSeen = 0, videoUrl = "", userId = "";
+function getCurrentId(){
+ let id=localStorage.getItem("tt_uid");
+ if(id)return id;
 
-auth.signInAnonymously().then(u => {
-  userId = u.user.uid;
-  document.getElementById('myId').innerText = userId.slice(0,8);
-  db.collection("users").doc(userId).get().then(doc => {
-    if(doc.exists()){
-      let d = doc.data();
-      if(d.banned){
-        document.getElementById('banMsg').style.display = 'block';
-        document.getElementById('adBox').style.display = 'none';
-        return;
-      }
-      adSeen = d.adSeen || 0;
-      document.getElementById('myBalance').innerText = (d.balance || 0) + ' টাকা';
-      updateUI();
-    } else {
-      db.collection("users").doc(userId).set({adSeen:0, balance:0, banned:false, joined:new Date()});
-    }
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ const users=getUsers();
+
+ do{
+  id="";
+  for(let i=0;i<8;i++)
+   id+=chars[Math.floor(Math.random()*chars.length)];
+ }while(users[id]);
+
+ users[id]={balance:0};
+ saveUsers(users);
+ localStorage.setItem("tt_uid",id);
+ return id;
+}
+
+const uid=getCurrentId();
+
+function updateUser(){
+ const users=getUsers();
+ const user=users[uid] || {balance:0};
+ $("userId").textContent="🆔 তোমার আইডি: "+uid;
+ $("balance").textContent="💰 তোমার ব্যালেন্স: "+(user.balance||0)+" টাকা";
+}
+updateUser();
+
+// Create 50 input lines
+function createLines(){
+ let html="";
+ for(let i=1;i<=50;i++){
+  html+=`
+  <div class="linkrow">
+   <span class="number">${i}.</span>
+   <input type="text" id="url${i}"
+    placeholder="TikTok লিংক ${i}"
+    autocomplete="off">
+   <button class="secondary" onclick="scanOne(${i})">SCAN</button>
+  </div>`;
+ }
+ $("links").innerHTML=html;
+}
+createLines();
+
+function validLink(url){
+ return url.includes("tiktok.com");
+}
+
+function clearLinks(){
+ for(let i=1;i<=50;i++) $("url"+i).value="";
+ videos={};
+ $("results").innerHTML="<p class='small'>সব লিংক মুছে ফেলা হয়েছে।</p>";
+}
+
+function fillExample(){
+ $("url1").value="https://www.tiktok.com/";
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+async function fetchVideo(url){
+ const endpoint=API+"?url="+encodeURIComponent(url)+"&hd=1";
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),25000);
+
+ try{
+  const response=await fetch(endpoint,{
+   method:"GET",
+   signal:controller.signal,
+   headers:{"Accept":"application/json"}
   });
-});
+  if(!response.ok)throw new Error("API সার্ভার সমস্যা: "+response.status);
 
-function updateUI(){
-  document.getElementById('adCount').innerText = adSeen;
-  document.getElementById('left').innerText = 10 - adSeen;
-  document.getElementById('bar').style.width = (adSeen*10)+'%';
-  if(adSeen >= 10){
-    document.getElementById('nextBtn').style.display='none';
-    document.getElementById('dlBtn').style.display='block';
+  const json=await response.json();
+  if(json.code!==0 || !json.data)
+   throw new Error(json.msg||"ভিডিও পাওয়া যায়নি");
+
+  const d=json.data;
+  const video=d.hdplay||d.play;
+  if(!video)throw new Error("ভিডিও লিংক পাওয়া যায়নি");
+
+  return {
+   title:d.title||"TikTok Video",
+   cover:d.cover||d.origin_cover||"",
+   author:d.author?.nickname||d.author?.unique_id||"অজানা",
+   video:video
+  };
+ }finally{
+  clearTimeout(timer);
+ }
+}
+
+function renderResult(i,data){
+ const old=$("result"+i);
+ if(old)old.remove();
+
+ const div=document.createElement("div");
+ div.className="result";
+ div.id="result"+i;
+
+ const title=escapeHTML(data.title);
+ const author=escapeHTML(data.author);
+
+ div.innerHTML=`
+  <b>ভিডিও ${i}: ${title}</b>
+  <p class="small">👤 ${author}</p>
+  ${data.cover?`<img src="${escapeHTML(data.cover)}" alt="Thumbnail">`:""}
+  <button onclick="downloadOne(${i})">
+   ⬇ No Watermark ডাউনলোড
+  </button>
+  <p class="small" id="status${i}">ভিডিও প্রস্তুত</p>
+ `;
+
+ $("results").prepend(div);
+}
+
+async function scanOne(i){
+ const input=$("url"+i);
+ const url=input.value.trim();
+
+ if(!url){
+  alert("আগে TikTok লিংক দাও!");
+  return false;
+ }
+
+ if(!validLink(url)){
+  alert("লিংকে tiktok.com থাকতে হবে!");
+  return false;
+ }
+
+ const old=$("result"+i);
+ if(old)old.remove();
+
+ $("results").insertAdjacentHTML(
+  "afterbegin",
+  `<div class="result" id="result${i}">
+   ভিডিও ${i}: লোড হচ্ছে...
+  </div>`
+ );
+
+ try{
+  const data=await fetchVideo(url);
+  videos[i]=data;
+  renderResult(i,data);
+  return true;
+ }catch(err){
+  $("result"+i).innerHTML=
+   "❌ ভিডিও আনা যায়নি: "+escapeHTML(err.message);
+  return false;
+ }
+}
+
+async function scanAll(){
+ if(busy)return;
+ busy=true;
+ let count=0;
+
+ try{
+  for(let i=1;i<=50;i++){
+   if(!$("url"+i).value.trim())continue;
+   $("batchStatus").textContent="SCAN হচ্ছে: "+i+"/50";
+   if(await scanOne(i))count++;
+   await new Promise(r=>setTimeout(r,1100));
   }
-}
-function nextAd(){
-  document.getElementById('nextBtn').disabled = true;
-  document.getElementById('timer').style.display = 'block';
-  let sec = 15;
-  let t = setInterval(()=>{
-    document.getElementById('timer').innerText = 'অপেক্ষা করো '+sec+' সেকেন্ড... অ্যাড দেখো';
-    sec--;
-    if(sec < 0){
-      clearInterval(t);
-      adSeen++;
-      db.collection("users").doc(userId).update({adSeen: adSeen});
-      updateUI();
-      document.getElementById('nextBtn').disabled = false;
-      document.getElementById('timer').style.display = 'none';
-      location.reload();
-    }
-  },1000);
-}
-async function scan(){
-  let link = document.getElementById('linkInput').value.trim();
-  if(!link.includes('tiktok.com')){ alert('TikTok লিংক দাও'); return; }
-  document.getElementById('result').innerHTML = 'ভিডিও খুঁজছি...';
-  try{
-    let res = await fetch('https://www.tikwm.com/api/?url='+encodeURIComponent(link)+'&hd=1');
-    let j = await res.json();
-    videoUrl = j.data.play;
-    document.getElementById('result').innerHTML = '<b>'+(j.data.title||'TikTok Video')+'</b><br><span style="color:green">✅ Ready - এখন ১০টা অ্যাড দেখো</span>';
-    let v = document.getElementById('vid'); v.src = videoUrl; v.style.display='block';
-  }catch(e){ document.getElementById('result').innerHTML = 'লিংকটা ঠিক নেই, আবার দাও'; }
-}
-function downloadVideo(){
-  let a = document.createElement('a'); a.href = videoUrl; a.download='tiktok_no_watermark.mp4'; a.target='_blank'; a.click();
+  $("batchStatus").textContent=
+   "SCAN সম্পন্ন: "+count+"টি ভিডিও পাওয়া গেছে।";
+ }finally{
+  busy=false;
+ }
 }
 
-// ===== ৪. অ্যাডমিনের কাজ - শুধু তুমি =====
-async function loadUsers(){
-  let snap = await db.collection("users").get();
-  document.getElementById('totalUsers').innerText = snap.size;
-  let html = "";
-  snap.forEach(doc => {
-    let d = doc.data();
-    let shortId = doc.id.slice(0,8);
-    html += `<tr><td>${shortId}</td><td>${d.adSeen||0}</td><td>${d.balance||0} টাকা</td><td>
-      <button class="admin-btn ban" onclick="banUser('${doc.id}', ${!d.banned})">${d.banned ? 'Unban' : 'Ban'}</button>
-      <button class="admin-btn" onclick="quickGive('${doc.id}')">+50 টাকা</button>
-    </td></tr>`;
-  });
-  document.getElementById('userList').innerHTML = html || '<tr><td colspan="4">এখনো কেউ আসে নাই</td></tr>';
+// Direct browser download
+function downloadOne(i){
+ const data=videos[i];
+ if(!data)return;
+
+ const a=document.createElement("a");
+ a.href=data.video;
+ a.target="_blank";
+ a.rel="noopener";
+ a.download="TikTok_"+i+".mp4";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
+ $("status"+i).textContent=
+  "ডাউনলোড লিংক খোলা হয়েছে। ব্রাউজারের Download অপশন দেখো।";
 }
-async function banUser(id, ban){
-  await db.collection("users").doc(id).update({banned: ban});
-  alert(ban ? '⛔ ব্যান হয়ে গেছে' : '✅ আনব্যান হয়ে গেছে');
-  loadUsers();
+
+async function downloadAll(){
+ if(busy)return;
+
+ const list=Object.keys(videos)
+  .map(Number).sort((a,b)=>a-b);
+
+ if(!list.length){
+  alert("আগে ভিডিও SCAN করো!");
+  return;
+ }
+
+ if(!confirm(list.length+"টি ভিডিও ডাউনলোড শুরু করবে?"))return;
+
+ busy=true;
+ $("batchBtn").disabled=true;
+ let done=0;
+
+ try{
+  for(const i of list){
+   $("batchStatus").textContent=
+    "ডাউনলোড লিংক খোলা হচ্ছে: "+(done+1)+"/"+list.length;
+
+   downloadOne(i);
+   done++;
+
+   $("bar").style.width=(done/list.length*100)+"%";
+
+   // Browser-কে প্রতিটি download সামলানোর সময় দেওয়া
+   await new Promise(r=>setTimeout(r,1500));
+  }
+
+  $("batchStatus").textContent=
+   done+"টি ডাউনলোড লিংক খোলা হয়েছে।";
+ }finally{
+  busy=false;
+  $("batchBtn").disabled=false;
+ }
 }
-async function quickGive(id){
-  await db.collection("users").doc(id).update({balance: firebase.firestore.FieldValue.increment(50)});
-  alert('✅ 50 টাকা দেওয়া হয়ে গেছে'); loadUsers();
+
+// Admin panel
+if(new URLSearchParams(location.search).get("admin")==="1234"){
+ $("adminPanel").classList.remove("hidden");
+ updateAdmin();
 }
-async function giveMoney(){
-  let id = document.getElementById('targetId').value.trim();
-  let amt = parseInt(document.getElementById('amount').value);
-  if(!id || !amt){ alert('আইডি আর টাকার পরিমাণ দাও'); return; }
-  let snap = await db.collection("users").get();
-  let found = false;
-  snap.forEach(async doc => {
-    if(doc.id.startsWith(id)){
-      found = true;
-      await db.collection("users").doc(doc.id).update({balance: firebase.firestore.FieldValue.increment(amt)});
-      alert('✅ '+amt+' টাকা দেওয়া হয়ে গেছে'); loadUsers();
-    }
-  });
-  setTimeout(()=>{ if(!found) alert('এই আইডি পাওয়া যায় নাই'); }, 1000);
+
+function updateAdmin(){
+ const users=getUsers();
+ const ids=Object.keys(users);
+
+ $("totalUsers").textContent="মোট ইউজার: "+ids.length;
+
+ $("userList").innerHTML=ids.length?
+  "<br><b>এই ব্রাউজারের ইউজার তালিকা:</b><br>"+
+  ids.map(id=>escapeHTML(id)+" — "+
+   Number(users[id].balance||0)+" টাকা").join("<br>"):
+  "কোনো ইউজার নেই";
 }
-async function takeMoney(){
-  let id = document.getElementById('targetId').value.trim();
-  let snap = await db.collection("users").get();
-  snap.forEach(async doc => {
-    if(doc.id.startsWith(id)){
-      db.collection("users").doc(doc.id).update({balance: 0});
-      alert('❌ টাকা কেটে নেওয়া হয়েছে'); loadUsers();
-    }
-  });
+
+function changeBalance(type){
+ const id=$("targetId").value.trim().toUpperCase();
+ const amount=Number($("amount").value);
+
+ if(!/^[A-Z0-9]{8}$/.test(id)){
+  $("adminStatus").textContent="সঠিক ৮ অক্ষরের ID দাও।";
+  return;
+ }
+
+ if(!Number.isFinite(amount)||amount<=0){
+  $("adminStatus").textContent="সঠিক টাকার পরিমাণ দাও।";
+  return;
+ }
+
+ const users=getUsers();
+
+ if(!users[id]){
+  $("adminStatus").textContent=
+   "এই ব্রাউজারে এই ইউজার ID পাওয়া যায়নি।";
+  return;
+ }
+
+ const current=Number(users[id].balance)||0;
+
+ if(type<0 && current<amount){
+  $("adminStatus").textContent="ব্যালেন্স যথেষ্ট নেই।";
+  return;
+ }
+
+ users[id].balance=current+(amount*type);
+ saveUsers(users);
+
+ $("adminStatus").textContent=
+  "ব্যালেন্স পরিবর্তন হয়েছে। নতুন ব্যালেন্স: "+
+  users[id].balance+" টাকা";
+
+ updateUser();
+ updateAdmin();
 }
-function installApp(){ alert('Chrome এর ৩ ডট মেনুতে গিয়ে "Add to Home Screen" চাপো, অ্যাপ হয়ে যাবে'); }
 </script>
 </body>
-  </html>
+</html>
